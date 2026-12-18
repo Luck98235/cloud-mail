@@ -46,6 +46,14 @@ jobs:
 
           previous_head=$(git rev-parse HEAD)
           git merge --no-edit upstream/main
+          if [ "$(git rev-parse HEAD)" = "$previous_head" ]; then
+            printf '%s\n' "$current_upstream" > .github/upstream-main.sha
+            git add .github/upstream-main.sha
+            git commit -m 'chore: update upstream sync marker'
+            git push origin HEAD:main
+            echo "Upstream already merged; marker updated to $current_upstream"
+            exit 0
+          fi
           git restore --source="$previous_head" --staged --worktree -- .github/workflows
           printf '%s\n' "$current_upstream" > .github/upstream-main.sha
           git add .github/upstream-main.sha .github/workflows
