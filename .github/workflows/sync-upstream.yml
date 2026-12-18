@@ -44,9 +44,11 @@ jobs:
             exit 1
           fi
 
+          previous_head=$(git rev-parse HEAD)
           git merge --no-edit upstream/main
+          git restore --source="$previous_head" --staged --worktree -- .github/workflows
           printf '%s\n' "$current_upstream" > .github/upstream-main.sha
-          git add .github/upstream-main.sha
+          git add .github/upstream-main.sha .github/workflows
           git commit --amend --no-edit
           git push origin HEAD:main
 
